@@ -110,6 +110,30 @@ npx wrangler deploy --dry-run
 
 From the repository root, run `python tools\test_workshop.py` and
 `python tools\test_preview.py`, and run the Rust tests in `src-tauri`.
+
+## Publishing without GitHub Actions
+
+If Actions cannot run, `publisher/run-local.js` runs the same validator on a
+trusted PC with Node 24 and a signed-in `gh`. Without options it only checks the
+queue. `--publish` publishes valid skins and rejects invalid ones; `--only <id>`
+limits it to one submission. `--auto` is for Task Scheduler: it leaves uploads
+newer than ten minutes, and anything while a GitHub job is active, for later.
+It reads `VALIDATOR_SECRET` from the environment, or from a copy encrypted for
+the current Windows account in `%LOCALAPPDATA%\TextureHelperBuildTools`.
+Never publish a draft by hand on GitHub: that skips validation and exposes the
+raw `submission.json`.
+
+## Publishing validator updates
+
+The desktop release does not deploy Workshop validation changes. Queued uploads
+are validated by the separate `JoeyMarrey29/TextureHelper-Workshop` repository.
+When changing image or package rules, synchronize `src/package.js`,
+`src/images.js` and `publisher/validate.js` into that repository and test them
+there before pushing its `main` branch. Its workflow checks out `main` for every
+new validation job. Deploy the Worker separately only when its request handling
+changes; the Worker streams uploads and does not run the image/package validator.
+Verify the deployed validator files match this source before declaring upload
+support released. Failed uploads must be submitted again after a validation fix.
 To regenerate the trusted path/dimension catalogue after a game content update,
 set `PERP_TEST_CONTENT` to extracted content and run
 `cargo test --offline generate_workshop_catalog -- --ignored` in `src-tauri`.
